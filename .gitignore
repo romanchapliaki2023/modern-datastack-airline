@@ -5,3 +5,9 @@ data_lake/
 .env
 .vscode/
 .idea/
+venv/
+__pycache__/
+*.pyc
+airline_dbt/target/
+airline_dbt/logs/
+airline_dbt/dbt_packages/

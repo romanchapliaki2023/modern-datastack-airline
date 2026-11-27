@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw_airline
+    schema: raw
+    tables:
+      - name: airports
+      - name: passengers
+      - name: flights
+      - name: bookings
+      - name: baggage_claims
+      - name: reviews
