@@ -2,7 +2,7 @@ import random
 from datetime import timedelta
 import pandas as pd
 from faker import Faker
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, inspect, text
 
 # Фіксація seed для відтворюваності результатів
 fake = Faker()
@@ -186,22 +186,8 @@ def generate_reviews(passengers_df, flights_df, num=1500):
     return pd.DataFrame(reviews)
 
 
-def load_data_to_dwh(tables: dict):
-    """Підключення до PostgreSQL у Docker та завантаження таблиць у схему raw."""
-    engine = create_engine(DB_URL)
-
-    with engine.connect() as conn:
-        conn.execute(text("CREATE SCHEMA IF NOT EXISTS raw;"))
-        conn.commit()
-
-    for table_name, df in tables.items():
-        print(f"Завантаження таблиці raw.{table_name} ({len(df)} рядків)...")
-        df.to_sql(table_name, engine, schema="raw", if_exists="replace", index=False)
-
-    print("Усі дані успішно завантажено до схеми 'raw' в DWH!")
-
-
-if __name__ == "__main__":
+def build_all_tables() -> dict:
+    """Генерація всіх таблиць для варіанту Airline."""
     print("Генерація даних для варіанту Airline...")
     df_airports = generate_airports()
     df_passengers = generate_passengers()
@@ -220,7 +206,7 @@ if __name__ == "__main__":
         f"{len(df_reviews)} reviews."
     )
 
-    tables_to_load = {
+    return {
         "airports": df_airports,
         "passengers": df_passengers,
         "flights": df_flights,
@@ -229,4 +215,29 @@ if __name__ == "__main__":
         "reviews": df_reviews,
     }
 
-    load_data_to_dwh(tables_to_load)
+
+def load_data_to_dwh(tables: dict | None = None):
+    """Підключення до PostgreSQL у Docker та ідемпотентне завантаження таблиць у схему raw."""
+    if tables is None:
+        tables = build_all_tables()
+
+    engine = create_engine(DB_URL)
+    inspector = inspect(engine)
+
+    with engine.begin() as conn:
+        conn.execute(text("CREATE SCHEMA IF NOT EXISTS raw;"))
+
+    for table_name, df in tables.items():
+        print(f"Завантаження таблиці raw.{table_name} ({len(df)} рядків)...")
+        if inspector.has_table(table_name, schema="raw"):
+            with engine.begin() as conn:
+                conn.execute(text(f"TRUNCATE TABLE raw.{table_name};"))
+            df.to_sql(table_name, engine, schema="raw", if_exists="append", index=False)
+        else:
+            df.to_sql(table_name, engine, schema="raw", if_exists="replace", index=False)
+
+    print("Усі дані успішно завантажено до схеми 'raw' в DWH!")
+
+
+if __name__ == "__main__":
+    load_data_to_dwh()
