@@ -3,7 +3,7 @@ airline_dbt:
   outputs:
     dev:
       type: postgres
-      host: localhost
+      host: "{{ env_var('DBT_HOST', 'localhost') }}"
       user: admin
       password: adminpassword
       port: 5432

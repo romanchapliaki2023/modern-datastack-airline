@@ -5,9 +5,15 @@ data_lake/
 .env
 .vscode/
 .idea/
-venv/
-__pycache__/
-*.pyc
+
+# dbt
 airline_dbt/target/
 airline_dbt/logs/
 airline_dbt/dbt_packages/
+
+# Apache Airflow
+airflow/airflow.cfg
+airflow/airflow.db
+airflow/logs/
+airflow/webserver_config.py
+airflow/standalone_admin_password.txt

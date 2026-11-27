@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: stg_passengers
+    description: "Очищені дані пасажирів авіакомпанії."
+    columns:
+      - name: passenger_id
+        description: "Унікальний ідентифікатор пасажира."
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        description: "Електронна пошта пасажира (NULL замінено на unknown@example.com)."
+        data_tests:
+          - not_null
+
+  - name: stg_airports
+    description: "Довідник аеропортів."
+    columns:
+      - name: airport_id
+        description: "Унікальний ідентифікатор аеропорту."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_flights
+    description: "Очищені дані рейсів."
+    columns:
+      - name: flight_id
+        description: "Унікальний ідентифікатор рейсу."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_bookings
+    description: "Очищені дані бронювань."
+    columns:
+      - name: booking_id
+        description: "Унікальний ідентифікатор бронювання."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_baggage_claims
+    description: "Очищені дані скарг щодо багажу."
+    columns:
+      - name: claim_id
+        description: "Унікальний ідентифікатор скарги."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_reviews
+    description: "Очищені відгуки пасажирів про рейси."
+    columns:
+      - name: review_id
+        description: "Унікальний ідентифікатор відгуку."
+        data_tests:
+          - unique
+          - not_null

@@ -1,0 +1,12 @@
+FROM  apache/airflow:2.10.5-python3.12
+
+# Каталог для бази метаданих Airflow у нативному Docker-томі
+RUN mkdir -p /opt/airflow/data
+
+# Залежності для PythonOperator (data_generator.py), сумісні з SQLAlchemy 1.4 у Airflow 2.10
+RUN pip install --no-cache-dir "pandas==2.1.4" "numpy<2" Faker psycopg2-binary
+
+# Ізольоване віртуальне середовище для dbt-postgres (усуває конфлікти пакетів з Airflow)
+RUN python -m venv /opt/airflow/dbt_venv \
+    && /opt/airflow/dbt_venv/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/airflow/dbt_venv/bin/pip install --no-cache-dir dbt-postgres
