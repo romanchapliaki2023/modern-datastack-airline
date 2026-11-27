@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+data_lake/
+*.py[cod]
+.env
+.vscode/
+.idea/
