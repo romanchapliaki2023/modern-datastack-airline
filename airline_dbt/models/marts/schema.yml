@@ -1,0 +1,143 @@
+version: 2
+
+models:
+  - name: dim_airports
+    description: "Вимір аеропортів із кодами IATA, містами та країнами."
+    columns:
+      - name: airport_id
+        description: "Унікальний ідентифікатор аеропорту."
+        data_tests:
+          - unique
+          - not_null
+      - name: iata_code
+        description: "Унікальний трилітерний код аеропорту стандарту IATA."
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_name
+        description: "Повна назва аеропорту."
+      - name: city
+        description: "Місто розташування аеропорту."
+      - name: country
+        description: "Країна розташування аеропорту."
+
+  - name: dim_passengers
+    description: "Вимір пасажирів авіакомпанії з очищеними контактними даними."
+    columns:
+      - name: passenger_id
+        description: "Унікальний ідентифікатор пасажира."
+        data_tests:
+          - unique
+          - not_null
+      - name: full_name
+        description: "Повне ім'я пасажира."
+      - name: email
+        description: "Електронна пошта пасажира (пропущені значення замінено на unknown@example.com)."
+        data_tests:
+          - not_null
+      - name: passport_number
+        description: "Номер паспорта пасажира."
+      - name: nationality
+        description: "Громадянство пасажира."
+      - name: registration_date
+        description: "Дата реєстрації профілю пасажира."
+
+  - name: dim_flights
+    description: "Вимір авіарейсів, збагачений IATA-кодами та містами вильоту й прильоту."
+    columns:
+      - name: flight_id
+        description: "Унікальний ідентифікатор рейсу."
+        data_tests:
+          - unique
+          - not_null
+      - name: flight_number
+        description: "Номер рейсу."
+      - name: origin_airport_id
+        description: "Ідентифікатор аеропорту вильоту."
+      - name: origin_iata_code
+        description: "IATA-код аеропорту вильоту."
+      - name: origin_city
+        description: "Місто вильоту."
+      - name: destination_airport_id
+        description: "Ідентифікатор аеропорту прильоту."
+      - name: destination_iata_code
+        description: "IATA-код аеропорту прильоту."
+      - name: destination_city
+        description: "Місто прильоту."
+      - name: departure_time
+        description: "Час вильоту."
+      - name: arrival_time
+        description: "Час прильоту."
+      - name: duration_minutes
+        description: "Тривалість польоту у хвилинах."
+      - name: aircraft_type
+        description: "Тип повітряного судна."
+      - name: base_price
+        description: "Очищена базова вартість квитка."
+      - name: flight_status
+        description: "Статус рейсу."
+
+  - name: fct_bookings
+    description: "Таблиця фактів бронювань авіаквитків із прив'язкою до пасажирів та рейсів і розрахованою підсумковою сумою."
+    columns:
+      - name: booking_id
+        description: "Унікальний ідентифікатор бронювання."
+        data_tests:
+          - unique
+          - not_null
+      - name: passenger_id
+        description: "Зовнішній ключ на вимір dim_passengers."
+        data_tests:
+          - not_null
+      - name: flight_id
+        description: "Зовнішній ключ на вимір dim_flights."
+        data_tests:
+          - not_null
+      - name: seat_class
+        description: "Клас обслуговування (Economy, Business, First)."
+      - name: seat_class_multiplier
+        description: "Коефіцієнт вартості залежно від класу місця."
+      - name: flight_base_price
+        description: "Базова ціна рейсу з таблиці рейсів."
+      - name: ticket_price
+        description: "Очищена ціна квитка з бронювання."
+      - name: total_amount
+        description: "Фінальна сума бронювання (очищена ціна квитка або base_price * seat_class_multiplier)."
+        data_tests:
+          - not_null
+      - name: booking_status
+        description: "Статус бронювання."
+      - name: created_at
+        description: "Дата та час створення бронювання."
+        data_tests:
+          - not_null
+
+  - name: fct_baggage_claims
+    description: "Таблиця фактів звернень і скарг щодо втрати або пошкодження багажу."
+    columns:
+      - name: claim_id
+        description: "Унікальний ідентифікатор скарги щодо багажу."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_reviews
+    description: "Таблиця фактів відгуків та оцінок пасажирів про здійснені рейси."
+    columns:
+      - name: review_id
+        description: "Унікальний ідентифікатор відгуку."
+        data_tests:
+          - unique
+          - not_null
+      - name: flight_id
+        description: "Зовнішній ключ на вимір dim_flights."
+        data_tests:
+          - not_null
+      - name: passenger_id
+        description: "Зовнішній ключ на вимір dim_passengers."
+        data_tests:
+          - not_null
+      - name: rating
+        description: "Оцінка рейсу від 1 до 5."
+      - name: comment
+        description: "Текст відгуку пасажира."
